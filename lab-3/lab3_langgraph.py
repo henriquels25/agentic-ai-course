@@ -59,7 +59,7 @@ def main() -> None:
     ).bind_tools(tools)
 
     agent = create_agent(model=model, tools=tools)
-    result = agent.invoke({"messages": [HumanMessage(content="What is the best football team in the world?")]})
+    result = agent.invoke({"messages": [HumanMessage(content="Que horas são? Responda como uma pessoal do Rio Grande do Sul")]})
     pretty_print_messages(result["messages"])
 
 
