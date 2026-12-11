@@ -6,6 +6,9 @@ markdown
 mistralai
 openai
 google-genai
+langchain
+langgraph
+langchain-google-genai
 qrcode
 tavily-python>=0.7.12
 textstat
