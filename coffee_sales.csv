@@ -1,0 +1,19 @@
+date,time,cash_type,card,price,coffee_name
+2024-01-05,08:15,card,1001,3.50,Latte
+2024-01-12,09:20,cash,,2.75,Espresso
+2024-01-23,10:05,card,1002,4.25,Cappuccino
+2024-02-03,08:40,card,1003,3.75,Mocha
+2024-02-14,11:10,cash,,2.50,Americano
+2024-02-26,14:25,card,1001,4.00,Latte
+2024-03-04,07:55,cash,,3.00,Flat White
+2024-03-16,09:35,card,1004,4.50,Cappuccino
+2024-03-28,12:05,card,1002,3.25,Americano
+2025-01-06,08:10,card,1005,3.75,Latte
+2025-01-15,09:45,cash,,3.00,Espresso
+2025-01-27,10:30,card,1003,4.50,Espresso
+2025-02-02,08:25,cash,,4.00,Mocha
+2025-02-13,11:20,card,1004,2.75,Americano
+2025-02-24,14:40,card,1005,4.25,Mocha
+2025-03-07,07:50,card,1002,3.25,Flat White
+2025-03-18,09:15,cash,,4.75,Flat White
+2025-03-29,12:30,card,1001,3.50,Latte
