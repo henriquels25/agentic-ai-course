@@ -1,0 +1,20 @@
+info:
+  name: Filter Emails
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://127.0.0.1:5000/emails/filter?sender=boss@email.com
+  params:
+    - name: sender
+      value: boss@email.com
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
