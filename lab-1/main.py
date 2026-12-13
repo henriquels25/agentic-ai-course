@@ -6,8 +6,12 @@ import re
 
 import utils
 
-# Use this utils.py function to load the data into a dataframe
-df = utils.load_and_prepare_data('coffee_sales.csv')
+MODEL_CREATION = "gemini-3.5-flash-lite"
+MODEL_REFLECTION = "gemini-3.8-flash"
+
+# Load the dataset stored in this lab's folder.
+data_path = Path(__file__).resolve().parent / "coffee_sales.csv"
+df = utils.load_and_prepare_data(data_path)
 
 print("Random sample of coffee sales:")
 print(df.sample(n=5).to_string(index=False))
@@ -66,7 +70,7 @@ print(f"Chart Image Path: {chart_image_path}")
 
 code_v1 = generate_chart_code(
     instruction="Create a plot comparing Q1 coffee sales in 2024 and 2025 using the data in coffee_sales.csv.",
-    model="gemini-3.5-flash-lite",
+    model=MODEL_CREATION,
     out_path_v1=str(chart_image_path),
 )
 
@@ -204,7 +208,7 @@ chart_v2_path = Path(__file__).resolve().parent / "chart_v2.png"
 feedback, code_v2 = reflect_on_image_and_regenerate(
     chart_path=str(chart_image_path),
     instruction="Create a plot comparing Q1 coffee sales in 2024 and 2025 using the data in coffee_sales.csv.",
-    model_name="gemini-3.8-flash",
+    model_name=MODEL_REFLECTION,
     out_path_v2=str(chart_v2_path),
     code_v1=code_v1,
 )

@@ -24,5 +24,6 @@ TAVILY_API_KEY=your_tavily_api_key
 Run an exercise from the repository root, for example:
 
 ```bash
+python lab-1/main.py
 python lab-6/main.py
 ```

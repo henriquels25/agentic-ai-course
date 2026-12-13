@@ -11,6 +11,12 @@ __pycache__/
 # Runtime database
 /lab-5/emails.db
 
+# Generated exercise output
+/lab-2/out_table.html
+/lab-2/transactions.html
+/lab-5/output.html
+/lab-1/chart_v*.png
+
 # Editor and operating system files
 .~lock.*
 .DS_Store
