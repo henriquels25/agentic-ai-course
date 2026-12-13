@@ -1,18 +1,15 @@
 # ================================
 # Standard library imports
 # ================================
-import ast
 import base64
 import json
 import re
-import urllib
 import urllib.parse
 from typing import Any
 
 # ================================
 # Third-party imports
 # ================================
-import duckdb
 import pandas as pd
 from IPython.display import display, HTML
 
@@ -110,9 +107,6 @@ def clean_json_block(raw: str) -> str:
     return raw.strip()
 
 
-# --- utils.py (añade estas funciones) ---
-
-
 _URL_RE = re.compile(r"https?://[^\s\)\]\}<>\"']+", re.IGNORECASE)
 
 def _extract_hostname(url: str) -> str:
@@ -136,13 +130,13 @@ def extract_urls(text: str) -> list[dict[str, Any]]:
         items.append({"title": None, "url": u, "source": host or None})
     return items
 
-def evaluate_anytext_against_domains(TOP_DOMAINS: set[str], payload: Any, min_ratio: float = 0.4):
-    """
-    Accepts:
-      - raw list[dict] (Tavily-like), or
-      - raw string (free text with links), or
-      - dict with 'results' list
-    Returns (ok, report_dict), same shape as before.
+def evaluate_research_domains(
+    trusted_domains: set[str], payload: Any, min_ratio: float = 0.4
+) -> tuple[bool, dict]:
+    """Check whether enough source links use trusted domains.
+
+    ``payload`` can be text containing URLs, a list of result dictionaries,
+    or a dictionary with a ``results`` list. Returns a pass flag and details.
     """
     # Normalize into items: list[dict(title,url,source)]
     items = []
@@ -176,7 +170,10 @@ def evaluate_anytext_against_domains(TOP_DOMAINS: set[str], payload: Any, min_ra
     for it in items:
         url = (it or {}).get("url")
         host = _extract_hostname(url or "")
-        ok = any(host.endswith(dom) for dom in TOP_DOMAINS) if host else False
+        ok = any(
+            host == domain or host.endswith(f".{domain}")
+            for domain in trusted_domains
+        ) if host else False
         if ok:
             approved += 1
         details.append({
@@ -189,155 +186,3 @@ def evaluate_anytext_against_domains(TOP_DOMAINS: set[str], payload: Any, min_ra
     ratio = approved / max(total, 1)
     ok = ratio >= min_ratio
     return ok, {"total": total, "approved": approved, "ratio": ratio, "details": details, "min_ratio": min_ratio}
-
-def evaluate_references(history: list[tuple[str, str, str]], TOP_DOMAINS: set[str], min_ratio: float = 0.4) -> str:
-    """
-    Pure evaluator. Finds the most recent research_agent output (any text or JSON),
-    extracts links, compares domains to TOP_DOMAINS, and returns a Markdown PASS/FAIL.
-    """
-    # 1) Prefer latest research_agent output
-    payload = None
-    for step, agent, output in reversed(history):
-        if agent == "research_agent":
-            payload = output
-            break
-    # 2) Fallback: any output with links or array-looking text
-    if payload is None:
-        for _, _, output in reversed(history):
-            if isinstance(output, str) and (("http://" in output) or ("https://" in output) or ("[" in output and "]" in output)):
-                payload = output
-                break
-
-    if payload is None:
-        ok, report = False, {"total": 0, "approved": 0, "ratio": 0.0, "details": [], "min_ratio": min_ratio}
-    else:
-        ok, report = evaluate_anytext_against_domains(TOP_DOMAINS, payload, min_ratio=min_ratio)
-
-    status = "✅ PASS" if ok else "⚠️ FAIL"
-    header = f"### Evaluation — Tavily Top Domains ({status})"
-    summary = (f"- Total: {report['total']}\n"
-               f"- Approved: {report['approved']}\n"
-               f"- Ratio: {report['ratio']:.0%} (min {int(min_ratio*100)}%)\n")
-
-    rows = (report.get("details") or [])[:10]
-    lines = ["| Host | Approved | Title |", "|---|:---:|---|"]
-    for r in rows:
-        lines.append(f"| {r.get('host') or '-'} | {'✔' if r.get('approved') else '—'} | {r.get('title') or r.get('url') or '-'} |")
-
-    note = "*Note: Evaluation compares extracted link domains to a fixed allow-list (`TOP_DOMAINS`) and does not re-query tools.*"
-    return "\n".join([header, summary, *lines, note])
-
-
-def evaluate_tavily_results(TOP_DOMAINS, raw, min_ratio=0.4):
-    """
-    Evaluate whether Tavily search results mostly come from trusted domains.
-
-    Args:
-        TOP_DOMAINS (set[str]): Set of trusted domains (e.g., 'arxiv.org', 'nature.com').
-        raw (str | list[dict]): Tavily output (can be a JSON string or list of dicts with 'url').
-        min_ratio (float): Minimum trusted ratio required to pass (e.g., 0.4 = 40%).
-
-    Returns:
-        tuple[bool, str]: (flag, markdown_report)
-            flag -> True if PASS, False if FAIL
-            markdown_report -> Markdown-formatted summary of the evaluation
-    """
-    import json
-
-    # Normalize input
-    results = []
-    if isinstance(raw, str):
-        try:
-            results = json.loads(raw)
-        except Exception:
-            return False, f"⚠️ Could not parse Tavily output:\n```\n{raw}\n```"
-    elif isinstance(raw, list):
-        results = raw
-    else:
-        return False, f"⚠️ Unexpected input type: {type(raw)}"
-
-    # Count trusted vs total
-    total = len(results)
-    trusted_count = 0
-    details = []
-
-    for r in results:
-        url = r.get("url", "")
-        domain = url.split("/")[2] if "://" in url else url
-        trusted = any(td in domain for td in TOP_DOMAINS)
-        if trusted:
-            trusted_count += 1
-        details.append(f"- {url} → {'✅ TRUSTED' if trusted else '❌ NOT TRUSTED'}")
-
-    ratio = trusted_count / total if total > 0 else 0
-    flag = ratio >= min_ratio
-
-    # Markdown report
-    report = f"""
-### Evaluation — Tavily Top Domains
-- Total results: {total}
-- Trusted results: {trusted_count}
-- Ratio: {ratio:.2%}
-- Threshold: {min_ratio:.0%}
-- Status: {"✅ PASS" if flag else "❌ FAIL"}
-
-**Details:**
-{chr(10).join(details)}
-"""
-    return flag, report
-
-
-def evaluate_tavily_results(TOP_DOMAINS, raw: str, min_ratio=0.4):
-    """
-    Evaluate whether plain-text research results mostly come from trusted domains.
-
-    Args:
-        TOP_DOMAINS (set[str]): Set of trusted domains (e.g., 'arxiv.org', 'nature.com').
-        raw (str): Plain text or Markdown containing URLs.
-        min_ratio (float): Minimum trusted ratio required to pass (e.g., 0.4 = 40%).
-
-    Returns:
-        tuple[bool, str]: (flag, markdown_report)
-            flag -> True if PASS, False if FAIL
-            markdown_report -> Markdown-formatted summary of the evaluation
-    """
-    import re
-
-    # Extract URLs from the text
-    url_pattern = re.compile(r'https?://[^\s\]\)>\}]+', flags=re.IGNORECASE)
-    urls = url_pattern.findall(raw)
-
-    if not urls:
-        return False, """### Evaluation — Tavily Top Domains
-No URLs detected in the provided text. 
-Please include links in your research results.
-"""
-
-    # Count trusted vs total
-    total = len(urls)
-    trusted_count = 0
-    details = []
-
-    for url in urls:
-        domain = url.split("/")[2]
-        trusted = any(td in domain for td in TOP_DOMAINS)
-        if trusted:
-            trusted_count += 1
-        details.append(f"- {url} → {'✅ TRUSTED' if trusted else '❌ NOT TRUSTED'}")
-
-    ratio = trusted_count / total if total > 0 else 0.0
-    flag = ratio >= min_ratio
-
-    # Markdown report
-    report = f"""
-### Evaluation — Tavily Top Domains
-- Total results: {total}
-- Trusted results: {trusted_count}
-- Ratio: {ratio:.2%}
-- Threshold: {min_ratio:.0%}
-- Status: {"✅ PASS" if flag else "❌ FAIL"}
-
-**Details:**
-{chr(10).join(details)}
-"""
-    return flag, report

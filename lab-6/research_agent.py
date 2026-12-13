@@ -22,6 +22,8 @@ relevant sources, then summarize the findings and include source links.
 
 Task: {task}
 Today's date: {date.today().isoformat()}
+
+List all tools you used in the end of the response.
 """.strip()
 
     client = genai.Client()
