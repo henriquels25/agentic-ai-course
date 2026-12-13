@@ -1,5 +1,4 @@
 # === Agent + LLM Tools ===
-aisuite==0.1.11
 anthropic
 docstring-parser
 markdown

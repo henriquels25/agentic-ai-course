@@ -1,3 +1,17 @@
+# Local environment and secrets
 .env
+.env.*
+!.env.example
+
+# Python
 .venv/
 __pycache__/
+*.py[cod]
+
+# Runtime database
+/lab-5/emails.db
+
+# Editor and operating system files
+.~lock.*
+.DS_Store
+Thumbs.db
