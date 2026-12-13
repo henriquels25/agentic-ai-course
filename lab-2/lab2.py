@@ -8,6 +8,8 @@ import pandas as pd
 import utils
 from dotenv import load_dotenv
 
+DATABASE_PATH = Path(__file__).resolve().parent / "products.db"
+
 # Resolve .env relative to the project so this works from any working directory.
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
@@ -172,8 +174,8 @@ exactly these fields: "feedback" (a brief explanation) and "refined_sql" (SQL).
 
 def main() -> None:
     """Run the SQL generation and refinement example from the command line."""
-    utils.create_transactions_db()
-    schema = utils.get_schema("products.db")
+    utils.create_transactions_db(db_name=DATABASE_PATH)
+    schema = utils.get_schema(str(DATABASE_PATH))
     question = "Which color of product has the highest total sales? Return the color and the number of sales"
     query_model = "gemini-3.5-flash-lite"
     # reflection_model = "gemini-3.8-flash"
@@ -195,7 +197,7 @@ def main() -> None:
     print("\nRefined SQL:")
     print(refined_sql)
 
-    query_result = utils.execute_sql(refined_sql, "products.db")
+    query_result = utils.execute_sql(refined_sql, str(DATABASE_PATH))
     print("\nRefined query result:")
     print(query_result.to_string(index=False))
 

@@ -10,6 +10,7 @@ __pycache__/
 
 # Runtime database
 /lab-5/emails.db
+/lab-2/products.db
 
 # Generated exercise output
 /lab-2/out_table.html
