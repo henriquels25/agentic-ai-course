@@ -35,7 +35,6 @@ matplotlib
 pandas
 seaborn
 tabulate
-tinydb
 
 # === Machine Learning / NLP (Optional Enhancements) ===
 jinja2
