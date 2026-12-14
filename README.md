@@ -6,7 +6,7 @@ Each lab explores a practical topic, including working with language models, too
 
 ## What I learned
 
-I learned to connect models to tools and data, organize multi-step work, and check the results instead of treating every answer as reliable.
+I learned to connect AI models to tools and data, organize multi-step work, and check the results instead of treating every answer as reliable.
 
 I built these exercises with Gemini and Tavily on their free tiers.
 
