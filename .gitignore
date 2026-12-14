@@ -17,6 +17,8 @@ __pycache__/
 /lab-2/transactions.html
 /lab-5/output.html
 /lab-1/chart_v*.png
+/lab-8/generated_image.svg
+/lab-8/campaign_summary.md
 
 # Editor and operating system files
 .~lock.*
